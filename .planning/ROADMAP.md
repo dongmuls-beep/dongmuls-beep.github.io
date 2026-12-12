@@ -134,7 +134,7 @@ Full details: [milestones/v1.7-ROADMAP.md](milestones/v1.7-ROADMAP.md)
 
 - [x] **Phase 29: 종목 목록과 추세 배지**
  (completed 2026-12-12)
-- [ ] **Phase 30: 행 아래 변동 그래프 펼침**
+- [x] **Phase 30: 행 아래 변동 그래프 펼침** (completed 2026-12-12)
 - [ ] **Phase 31: 필터·정렬·날짜별 목록·다국어·검증**
 
 ### Phase 29: 종목 목록과 추세 배지
@@ -167,8 +167,8 @@ Plans:
 **Plans**: 2 plans
 
 Plans:
-- [ ] 30-01-PLAN.md — fee-history 렌더 공유 함수 추출 + 신규 i18n 키(8개 언어)
-- [ ] 30-02-PLAN.md — 행 펼침·필드 전환·추세 요약·#code 해시·스타일
+- [x] 30-01-PLAN.md — fee-history 렌더 공유 함수 추출 + 신규 i18n 키(8개 언어)
+- [x] 30-02-PLAN.md — 행 펼침·필드 전환·추세 요약·#code 해시·스타일
 
 ### Phase 31: 필터·정렬·날짜별 목록·다국어·검증
 
