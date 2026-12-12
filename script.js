@@ -57,6 +57,8 @@ let feeHistoryTarget = null;
 let latestDataUpdatedAt = "";
 let changelogLatestByCode = {};
 let changelogListData = null;
+let changelogExpanded = null;
+let changelogHashApplied = false;
 let changelogQuery = "";
 let changelogCategory = "";
 let changelogSearchTimer = null;
@@ -1276,6 +1278,54 @@ function changelogDetailHeadHtml(item, history, field) {
         `<div class="changelog-field-switch" role="group" aria-label="${switchLabel}">${buttons}</div>`;
 }
 
+function findChangelogRow(code) {
+    const tbody = document.getElementById("changelogTableBody");
+    if (!tbody || code == null) return null;
+    return Array.from(tbody.querySelectorAll("tr[data-code]")).find((tr) => tr.dataset.code === String(code)) || null;
+}
+
+function syncChangelogDetail() {
+    const tbody = document.getElementById("changelogTableBody");
+    if (!tbody) return;
+    tbody.querySelectorAll("tr.changelog-detail-row").forEach((tr) => tr.remove());
+    tbody.querySelectorAll(".changelog-toggle").forEach((b) => b.setAttribute("aria-expanded", "false"));
+    if (!changelogExpanded || !changelogListData) return;
+    const { code, field } = changelogExpanded;
+    const row = findChangelogRow(code);
+    const item = changelogListData.rows.find((r) => String(r[dataKeys.code]) === String(code));
+    if (!row || !item) return;
+    const name = stripHtmlTags(String(valueOrDash(item[dataKeys.name])));
+    const label = escapeHtml(formatFeeTemplate(getTranslation("changelog_detail_label"), { name }));
+    const detail = document.createElement("tr");
+    detail.className = "changelog-detail-row";
+    detail.id = changelogDetailId(code);
+    detail.innerHTML = `<td colspan="4"><div class="changelog-detail" role="region" aria-label="${label}">${changelogDetailHeadHtml(item, changelogListData.history, field)}<div class="changelog-detail-body"></div></div></td>`;
+    row.after(detail);
+    const toggle = row.querySelector(".changelog-toggle");
+    if (toggle) toggle.setAttribute("aria-expanded", "true");
+    const bodyEl = detail.querySelector(".changelog-detail-body");
+    try {
+        renderFeeHistoryBody(bodyEl, changelogListData.history, code, field, toNumber(item[dataKeys[field]]), getFeeFieldLabel(field));
+    } catch (error) {
+        console.error("Failed to render changelog detail:", error);
+        setFeeHistoryState(bodyEl, getTranslation("fee_history_error"), true);
+    }
+}
+
+function setChangelogHash(code) {
+    if (typeof history === "undefined" || typeof location === "undefined" || typeof history.replaceState !== "function") return;
+    history.replaceState(null, "", location.pathname + location.search + (code ? "#" + encodeURIComponent(code) : ""));
+}
+
+function toggleChangelogDetail(code, field) {
+    changelogExpanded = nextChangelogExpanded(changelogExpanded, code, field);
+    setChangelogHash(changelogExpanded ? changelogExpanded.code : null);
+    syncChangelogDetail();
+    const row = findChangelogRow(code);
+    focusEl(row && row.querySelector(".changelog-toggle"));
+    trackEvent("changelog_chart_toggle", { open: !!changelogExpanded });
+}
+
 let changelogListRequestId = 0;
 
 async function renderChangelogList() {
@@ -1301,7 +1351,17 @@ async function renderChangelogList() {
         changelogListData = { rows, history };
         updateChangelogSearchPlaceholder();
         renderChangelogTabs();
+        let hashCode = null;
+        if (!changelogHashApplied) {
+            changelogHashApplied = true;
+            hashCode = changelogCodeFromHash(typeof location !== "undefined" ? location.hash : "", rows);
+            if (hashCode) changelogExpanded = { code: hashCode, field: "fee" };
+        }
         applyChangelogFilter();
+        if (hashCode) {
+            const row = findChangelogRow(hashCode);
+            if (row && typeof row.scrollIntoView === "function") row.scrollIntoView({ block: "start" });
+        }
     } catch (error) {
         if (requestId !== changelogListRequestId) return;
         console.error("Failed to render changelog list:", error);
@@ -1358,6 +1418,11 @@ function applyChangelogFilter() {
     if (count) count.textContent = filtered.length === 0 ? "" : status;
     setStatus("changelogStatus", status);
     setBusy("changelogTableContainer", false);
+    if (changelogExpanded && !filtered.some((item) => String(item[dataKeys.code]) === changelogExpanded.code)) {
+        changelogExpanded = null;
+        setChangelogHash(null);
+    }
+    syncChangelogDetail();
 }
 
 function initChangelogListControls() {
@@ -1383,7 +1448,22 @@ function initChangelogListControls() {
     if (tbody && typeof tbody.addEventListener === "function") {
         tbody.addEventListener("click", async (event) => {
             const target = event && event.target;
-            const btn = target && typeof target.closest === "function" ? target.closest('[data-action="retry-changelog"]') : null;
+            if (!target || typeof target.closest !== "function") return;
+            const fieldBtn = target.closest("button[data-detail-field]");
+            if (fieldBtn && changelogExpanded) {
+                changelogExpanded.field = fieldBtn.dataset.detailField === "other" ? "other" : "fee";
+                syncChangelogDetail();
+                focusEl(tbody.querySelector(`button[data-detail-field="${changelogExpanded.field}"]`));
+                return;
+            }
+            if (target.closest(".changelog-detail-row")) return;
+            const dataRow = target.closest("tr[data-code]");
+            if (dataRow) {
+                const cell = target.closest(".trend-cell");
+                toggleChangelogDetail(dataRow.dataset.code, cell ? cell.dataset.field : undefined);
+                return;
+            }
+            const btn = target.closest('[data-action="retry-changelog"]');
             if (!btn) return;
             await renderChangelogList();
             focusEl(tbody.querySelector('button[data-action="retry-changelog"]') || document.getElementById("changelogTableContainer"));

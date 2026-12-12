@@ -84,4 +84,22 @@ assert.ok(/class="tab-button active"[^>]*data-detail-field="fee"/.test(h), h);
 assert.ok(!/class="tab-button active"[^>]*data-detail-field="other"/.test(h), h);
 assert.ok(!h.includes("<i>"), h);
 
+// wiring: filter that hides the open row closes it; toggle sets/clears state
+{
+    const tb = { innerHTML: "", querySelectorAll: () => [], addEventListener: noop };
+    sandbox.document.getElementById = (id) => (id === "changelogTableBody" ? tb : null);
+    sandbox.window.innerWidth = 1200;
+    sandbox.window.location = { pathname: "/changelog/" };
+    sandbox.document.body = { dataset: {}, getAttribute: () => null };
+    const run = (c) => vm.runInContext(c, context);
+    run('changelogListData = { rows: [{ 종목코드: "1", 종목명: "A", 구분: "x", 총보수: 0.1, 기타비용: 0.1 }, { 종목코드: "2", 종목명: "B", 구분: "x", 총보수: 0.1, 기타비용: 0.1 }], history: { series: {} } }');
+    run("toggleChangelogDetail('1', 'other')");
+    assert.strictEqual(run("changelogExpanded.field"), "other");
+    run("toggleChangelogDetail('1')");
+    assert.strictEqual(run("changelogExpanded"), null);
+    run("changelogExpanded = { code: '1', field: 'fee' }; changelogQuery = 'B'; applyChangelogFilter()");
+    assert.strictEqual(run("changelogExpanded"), null);
+    sandbox.document.getElementById = () => null;
+}
+
 console.log("changelog_list_check: ok");

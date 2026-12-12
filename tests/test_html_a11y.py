@@ -166,6 +166,7 @@ def test_changelog_list_markup():
     assert _pos(tags, "changelogByDate") < _pos(tags, "changelogList")
     assert _pos(tags, "changelogStatus") < _pos(tags, "changelogSearch") < _pos(tags, "changelogTableBody")
     assert raw.index("/changelog-trend.js") < raw.index("/script.js")
+    assert any(a.get("data-i18n") == "changelog_expand_hint" for _, a in tags)
 
 
 def test_portfolio_static():

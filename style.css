@@ -1153,6 +1153,96 @@ h1 {
     cursor: default;
 }
 
+.data-table--changelog tbody tr[data-code] {
+    cursor: pointer;
+    scroll-margin-top: calc(var(--header-height) + var(--space-2));
+}
+
+.data-table--changelog tbody tr.changelog-detail-row,
+.data-table--changelog tbody tr.changelog-detail-row:hover {
+    cursor: default;
+    background: var(--surface);
+}
+
+.changelog-toggle {
+    background: none;
+    border: 0;
+    padding: 0;
+    margin: 0;
+    font: inherit;
+    font-weight: 400;
+    color: inherit;
+    text-align: start;
+    cursor: pointer;
+    min-height: 44px;
+    text-decoration: underline dotted var(--text-soft);
+    text-underline-offset: 3px;
+}
+
+.changelog-toggle::after {
+    content: "\25BE";
+    display: inline-block;
+    margin-inline-start: var(--space-1);
+}
+
+.changelog-toggle[aria-expanded="true"]::after {
+    transform: rotate(180deg);
+}
+
+.changelog-toggle:hover {
+    color: var(--primary);
+    text-decoration-color: var(--primary);
+}
+
+.changelog-toggle:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+.changelog-detail {
+    padding: var(--space-4);
+}
+
+.changelog-detail-summary {
+    font-size: 0.9rem;
+    font-weight: 400;
+    margin: 0;
+}
+
+.changelog-detail-summary .trend-value {
+    display: inline;
+}
+
+.changelog-field-switch {
+    display: flex;
+    gap: var(--space-2);
+    margin: var(--space-2) 0;
+}
+
+.changelog-field-switch .tab-button {
+    font-size: 0.8125rem;
+    font-weight: 700;
+}
+
+.changelog-detail .fee-history-list-title,
+.changelog-detail .fee-history-value,
+.changelog-detail .fee-history-delta {
+    font-size: 0.8125rem;
+    font-weight: 700;
+}
+
+.changelog-detail .fee-history-state,
+.changelog-detail .fee-history-caption {
+    font-size: 0.9rem;
+    font-weight: 400;
+}
+
+.changelog-hint {
+    font-size: 0.75rem;
+    font-weight: 400;
+    margin: 0 0 var(--space-2);
+}
+
 .trend-value {
     display: block;
     font-size: 0.9rem;
@@ -1913,6 +2003,11 @@ button.btn-link {
     .changelog-table td:nth-child(2) {
         white-space: normal;
         min-width: 160px;
+    }
+
+    .changelog-detail-row td {
+        white-space: normal;
+        text-align: start;
     }
 
     .data-table td .cell-label {
