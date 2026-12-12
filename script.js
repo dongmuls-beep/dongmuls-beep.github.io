@@ -1239,9 +1239,13 @@ function changelogRowHtml(item, history) {
     return `<tr${attr}><td>${escapeHtml(String(code))}</td><td>${escapeHtml(String(name))}</td><td class="trend-cell">${changelogTrendCellHtml(feeTrend, "fee")}</td><td class="trend-cell">${changelogTrendCellHtml(otherTrend, "other")}</td></tr>`;
 }
 
+let changelogListRequestId = 0;
+
 async function renderChangelogList() {
     const tbody = document.getElementById("changelogTableBody");
     if (!tbody) return;
+    const requestId = ++changelogListRequestId;
+    changelogListData = null; // drop stale rows so a failed refresh is not repainted by search/language change
 
     const skeleton = '<tr class="skeleton-row" aria-hidden="true"><td colspan="4" class="state-cell"><span class="skeleton-bar"></span><span class="skeleton-bar"></span><span class="skeleton-bar"></span></td></tr>';
     tbody.innerHTML = skeleton.repeat(3);
@@ -1254,6 +1258,7 @@ async function renderChangelogList() {
         const [response, history] = await Promise.all([fetch(GAS_API_URL, { cache: "no-store" }), loadFeeHistory()]);
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         const rows = await response.json();
+        if (requestId !== changelogListRequestId) return; // superseded by a newer call
         if (!Array.isArray(rows)) throw new Error("Invalid data.json");
         if (rows.length > 0) resolveDataKeys(rows[0]);
         changelogListData = { rows, history };
@@ -1261,6 +1266,7 @@ async function renderChangelogList() {
         renderChangelogTabs();
         applyChangelogFilter();
     } catch (error) {
+        if (requestId !== changelogListRequestId) return;
         console.error("Failed to render changelog list:", error);
         const text = stripHtmlTags(getTranslation("changelog_error"));
         tbody.innerHTML = `<tr><td colspan="4" class="state-cell"><div class="state-box state-box--error" role="alert"><p class="error-text">${escapeHtml(text)}</p><button type="button" class="btn-link" data-action="retry-changelog">${escapeHtml(getTranslation("table_retry"))}</button></div></td></tr>`;
