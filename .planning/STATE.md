@@ -1,16 +1,16 @@
 ---
 gsd_state_version: 1.0
-milestone: none
-milestone_name: (none — v1.6 and v1.7 archived)
-status: between_milestones
-last_updated: "2026-11-21T00:00:00.000Z"
-last_activity: 2026-11-21
+milestone: v1.8
+milestone_name: 변경 이력 종목별 추이 개선
+status: planning
+last_updated: "2026-12-12T14:32:33.484Z"
+last_activity: 2026-12-12
 progress:
   total_phases: 0
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
-  percent: 100
+  percent: 0
 ---
 
 # Project State
@@ -25,9 +25,10 @@ See: .planning/PROJECT.md (updated 2026-11-21)
 
 ## Current Position
 
-Phase: none
-Status: No active milestone
-Last activity: 2026-11-21 — v1.6 and v1.7 archived
+Phase: Not started (defining requirements)
+Plan: —
+Status: Defining requirements
+Last activity: 2026-12-12 — Milestone v1.8 started
 
 ## Completed Milestones
 

@@ -13,6 +13,17 @@ v1.6(ETF 평가금액 추이 대시보드)와 v1.7(홈 서버 이전)이 shipped
 - 구글 Drive 저장·로그인 (시드 후보)
 - 부채 정리: 24-HUMAN-CHECK 브라우저 확인, 6개 언어 고지 문구 검수, NAV-01 noindex 수용 확인, 재배포 약관 확인, 비활성 워크플로 중복·서버 잔존 디렉터리 정리, ufw 80/443, 미해결 UI 리뷰 항목
 
+## Current Milestone: v1.8 변경 이력 종목별 추이 개선
+
+**Goal:** `/changelog/`를 날짜별 변경 나열 대신 메인 화면처럼 종목 목록으로 보여 주고, 종목을 누르면 아래로 총보수·기타비용 변동 그래프가 펼쳐져 ETF 보수가 늘고 있는지 줄고 있는지 한눈에 파악하게 한다.
+
+**Target features:**
+- 종목 목록 중심 `/changelog/` (메인 화면 스타일, 종목 선택 시 하단에 변동 그래프 펼침, 기존 fee-history 차트 재사용)
+- 추세 배지(▲증가 ▼감소 ─유지)와 총 변화량(예: 0.05%→0.03%)
+- 추세 필터(증가만/감소만)·변화 큰 순 정렬
+- 종목 검색·카테고리 필터
+- 기존 날짜별 변경 목록 보존(보조 영역)
+
 ## Core Value
 
 투자자가 ETF 선택 시 숨겨진 비용까지 포함한 실질 부담 비용을 한눈에 비교할 수 있어야 한다.
@@ -54,7 +65,7 @@ v1.6(ETF 평가금액 추이 대시보드)와 v1.7(홈 서버 이전)이 shipped
 
 ### Active
 
-(다음 마일스톤에서 정의 — Next Milestone Goals 참조)
+- [ ] 변경 이력 종목별 추이 개선 (TRND-01~, 상세: REQUIREMENTS.md) — v1.8
 
 ### Out of Scope
 
@@ -126,4 +137,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-11-21 after v1.6 and v1.7 milestones archived*
+*Last updated: 2026-12-12 after v1.8 milestone started*
