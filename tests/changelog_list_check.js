@@ -102,4 +102,78 @@ assert.ok(!h.includes("<i>"), h);
     sandbox.document.getElementById = () => null;
 }
 
-console.log("changelog_list_check: ok");
+// Phase 31 wiring: trend filter / basis / sort
+(async () => {
+    const tb = { innerHTML: "", querySelectorAll: () => [], addEventListener: noop };
+    const origGet = sandbox.document.getElementById;
+    sandbox.document.getElementById = (id) => (id === "changelogTableBody" ? tb : null);
+    sandbox.window.innerWidth = 1200;
+    sandbox.window.location = { pathname: "/changelog/" };
+    sandbox.document.body = { dataset: {}, getAttribute: () => null };
+    const run = (c) => vm.runInContext(c, context);
+    const row = (c, fee) => `{ 종목코드: "${c}", 종목명: "N${c}", 구분: "x", 총보수: ${fee}, 기타비용: 0.1 }`;
+    const pt = [["2025-01-01", 0.10]];
+    run(`changelogQuery = ""; changelogCategory = ""; changelogExpanded = null; changelogListData = { rows: [${row(1, 0.10)}, ${row(2, 0.20)}, ${row(3, 0.05)}, ${row(4, null)}], history: { series: { "1": { 총보수: ${JSON.stringify(pt)} }, "2": { 총보수: ${JSON.stringify(pt)} }, "3": { 총보수: ${JSON.stringify(pt)} } } } }`);
+    const codes = () => [1, 2, 3, 4].filter((n) => tb.innerHTML.includes(`data-code="${n}"`));
+    const order = () => [1, 2, 3, 4].map((n) => [n, tb.innerHTML.indexOf(`data-code="${n}"`)]).filter((x) => x[1] >= 0).sort((a, b) => a[1] - b[1]).map((x) => x[0]);
+    run('changelogTrendFilter = "up"; applyChangelogFilter()');
+    assert.deepStrictEqual(codes(), [2]);
+    run('changelogTrendFilter = "down"; applyChangelogFilter()');
+    assert.deepStrictEqual(codes(), [3]);
+    run('changelogTrendFilter = "all"; changelogSort = "change"; applyChangelogFilter()');
+    assert.deepStrictEqual(order(), [2, 3, 1, 4]);
+    run('changelogSort = "code"; applyChangelogFilter()');
+    assert.deepStrictEqual(order(), [1, 2, 3, 4]);
+    run('changelogBasis = "other"; changelogTrendFilter = "up"; applyChangelogFilter()');
+    assert.ok(tb.innerHTML.includes("state-box--empty"), tb.innerHTML);
+    run('changelogBasis = "fee"; changelogTrendFilter = "all"; changelogSort = "code"');
+
+    // (b) delegated control handler
+    const mkBtn = (ds) => {
+        const b = { dataset: ds, attrs: {}, active: null };
+        b.classList = { toggle: (n, on) => { b.active = on; } };
+        b.setAttribute = (k, v) => { b.attrs[k] = v; };
+        b.closest = () => b;
+        return b;
+    };
+    const b1 = mkBtn({ clSort: "code" }), b2 = mkBtn({ clSort: "change" });
+    b1.parentElement = b2.parentElement = { querySelectorAll: () => [b1, b2] };
+    let clickHandler = null;
+    const ctrl = { addEventListener: (ev, fn) => { if (ev === "click") clickHandler = fn; } };
+    sandbox.document.getElementById = (id) => (id === "changelogTrendControls" ? ctrl : id === "changelogTableBody" ? tb : null);
+    run("initChangelogListControls()");
+    clickHandler({ target: b2 });
+    assert.strictEqual(run("changelogSort"), "change");
+    assert.strictEqual(b2.attrs["aria-pressed"], "true");
+    assert.strictEqual(b1.attrs["aria-pressed"], "false");
+    clickHandler({ target: mkBtn({ clSort: "zzz" }) });
+    assert.strictEqual(run("changelogSort"), "change");
+    run('changelogSort = "code"');
+
+    // (c) lazy by-date fetch
+    let toggleHandler = null;
+    const details = { open: false, addEventListener: (ev, fn) => { if (ev === "toggle") toggleHandler = fn; } };
+    const listEl = { innerHTML: "", setAttribute: noop, removeAttribute: noop, querySelector: () => null };
+    const urls = [];
+    sandbox.fetch = async (u) => { urls.push(String(u)); return { ok: true, json: async () => [] }; };
+    sandbox.document.getElementById = (id) => (id === "changelogByDate" ? details : id === "changelogList" ? listEl : null);
+    run("changelogByDateRequested = false; initChangelogListControls()");
+    toggleHandler();
+    assert.strictEqual(urls.length, 0);
+    details.open = true;
+    toggleHandler();
+    toggleHandler();
+    await new Promise((r) => setTimeout(r, 20));
+    assert.strictEqual(urls.length, 1, urls.join());
+    assert.ok(urls[0].startsWith("/changelog.json"), urls[0]);
+    assert.strictEqual(run("changelogByDateRequested"), true);
+
+    // (d) initApp no longer eager-renders by-date list
+    const src = read("script.js");
+    const i0 = src.indexOf("async function initApp");
+    const body = src.slice(i0, src.indexOf("\n}\n", i0));
+    assert.ok(!/renderChangelog\(\)/.test(body), "initApp still calls renderChangelog()");
+    assert.ok(/renderChangelogList\(\)/.test(body));
+    sandbox.document.getElementById = origGet;
+})().then(() => console.log("changelog_list_check: ok"), (e) => { console.error(e); process.exit(1); });
+

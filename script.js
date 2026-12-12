@@ -61,6 +61,10 @@ let changelogExpanded = null;
 let changelogHashApplied = false;
 let changelogQuery = "";
 let changelogCategory = "";
+let changelogTrendFilter = "all";
+let changelogBasis = "fee";
+let changelogSort = "code";
+let changelogByDateRequested = false;
 let changelogSearchTimer = null;
 
 let dataKeys = {
@@ -99,7 +103,6 @@ async function initApp() {
 
     if (isChangelogPage()) {
         await renderChangelogList();
-        await renderChangelog();
     }
 
     trackEvent("page_view_custom", {
@@ -354,7 +357,7 @@ async function updateLanguage(lang, options = {}) {
             renderChangelogTabs();
             applyChangelogFilter();
         }
-        await renderChangelog();
+        if (changelogByDateRequested) await renderChangelog();
     }
 }
 
@@ -1400,11 +1403,17 @@ function applyChangelogFilter() {
     const tbody = document.getElementById("changelogTableBody");
     if (!tbody || !changelogListData) return;
     const { rows, history } = changelogListData;
-    const filtered = rows.filter((item) => ChangelogTrend.matchesFilter({
+    const basisField = FEE_HISTORY_FIELDS[changelogBasis];
+    const entries = rows.filter((item) => ChangelogTrend.matchesFilter({
         code: item[dataKeys.code],
         name: item[dataKeys.name],
         category: item[dataKeys.category],
-    }, changelogQuery, changelogCategory));
+    }, changelogQuery, changelogCategory)).map((item) => {
+        const code = String(valueOrDash(item[dataKeys.code]));
+        const series = (history && history.series && history.series[code]) || {};
+        return { code, item, trend: ChangelogTrend.computeTrend(series[basisField.historyKey], item[dataKeys[changelogBasis]]) };
+    }).filter((entry) => ChangelogTrend.matchesTrend(entry.trend, changelogTrendFilter));
+    const filtered = ChangelogTrend.sortEntries(entries, changelogSort).map((entry) => entry.item);
 
     let status;
     if (filtered.length === 0) {
@@ -1441,6 +1450,46 @@ function initChangelogListControls() {
             input.value = "";
             changelogQuery = "";
             if (changelogListData) applyChangelogFilter();
+        });
+    }
+
+    const trendControls = document.getElementById("changelogTrendControls");
+    if (trendControls && typeof trendControls.addEventListener === "function") {
+        trendControls.addEventListener("click", (event) => {
+            const target = event && event.target;
+            if (!target || typeof target.closest !== "function") return;
+            const btn = target.closest("button[data-cl-filter], button[data-cl-field], button[data-cl-sort]");
+            if (!btn) return;
+            const { clFilter, clField, clSort } = btn.dataset;
+            if (clFilter !== undefined) {
+                if (!["all", "up", "down"].includes(clFilter)) return;
+                changelogTrendFilter = clFilter;
+            } else if (clField !== undefined) {
+                if (!["fee", "other"].includes(clField)) return;
+                changelogBasis = clField;
+            } else {
+                if (!["code", "change"].includes(clSort)) return;
+                changelogSort = clSort;
+            }
+            const group = btn.parentElement;
+            if (group && typeof group.querySelectorAll === "function") {
+                group.querySelectorAll(".tab-button").forEach((el) => {
+                    const on = el === btn;
+                    el.classList.toggle("active", on);
+                    el.setAttribute("aria-pressed", on ? "true" : "false");
+                });
+            }
+            if (changelogListData) applyChangelogFilter();
+            trackEvent("changelog_trend_filter_change", { filter: changelogTrendFilter, field: changelogBasis, sort: changelogSort });
+        });
+    }
+
+    const byDate = document.getElementById("changelogByDate");
+    if (byDate && typeof byDate.addEventListener === "function") {
+        byDate.addEventListener("toggle", () => {
+            if (!byDate.open || changelogByDateRequested) return;
+            changelogByDateRequested = true;
+            void renderChangelog();
         });
     }
 
