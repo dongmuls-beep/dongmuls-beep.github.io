@@ -138,6 +138,36 @@ def test_changelog_status():
     assert _pos(tags, "changelogStatus") < _pos(tags, "changelogList")
 
 
+def test_changelog_list_markup():
+    page = "changelog/index.html"
+    tags = parse(page)
+    raw = (ROOT / page).read_text(encoding="utf-8")
+
+    search = by_id(tags, "changelogSearch")
+    assert len(search) == 1 and search[0][1].get("type") == "search"
+    labels = [a for t, a in tags if t == "label" and a.get("for") == "changelogSearch"]
+    assert len(labels) == 1
+    assert len(by_id(tags, "changelogTabs")) == 1
+
+    ct = by_id(tags, "changelogTableContainer")
+    assert len(ct) == 1
+    assert ct[0][1].get("role") == "region" and ct[0][1].get("tabindex") == "0"
+    assert ct[0][1].get("data-i18n-aria") == "aria_table_scroll"
+
+    tbl = by_id(tags, "changelogTable")
+    assert len(tbl) == 1
+    assert {"data-table", "changelog-table"} <= set(classes(tbl[0][1]))
+    start, end = _pos(tags, "changelogTable"), _pos(tags, "changelogTableBody")
+    ths = [a for t, a in tags[start:end] if t == "th"]
+    assert len(ths) == 4 and all(a.get("scope") == "col" for a in ths)
+
+    bd = by_id(tags, "changelogByDate")
+    assert len(bd) == 1 and "hidden" in bd[0][1]
+    assert _pos(tags, "changelogByDate") < _pos(tags, "changelogList")
+    assert _pos(tags, "changelogStatus") < _pos(tags, "changelogSearch") < _pos(tags, "changelogTableBody")
+    assert raw.index("/changelog-trend.js") < raw.index("/script.js")
+
+
 def test_portfolio_static():
     page = "portfolio/index.html"
     tags = parse(page)

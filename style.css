@@ -1097,6 +1097,109 @@ h1 {
     text-align: center;
 }
 
+.changelog-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4);
+    margin-bottom: var(--space-4);
+}
+
+.changelog-search {
+    flex: 1 1 240px;
+    max-width: 360px;
+    min-height: 44px;
+    padding: 0 var(--space-4);
+    border: 1px solid var(--glass-border-strong);
+    border-radius: 999px;
+    background: var(--glass-bg-desktop);
+    font-size: 0.9rem;
+    color: var(--text);
+}
+
+.changelog-search:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+#changelogTabs {
+    margin-bottom: 0;
+}
+
+#changelogTabs .tab-button {
+    font-weight: 700;
+    font-size: 0.8125rem;
+}
+
+.changelog-count {
+    font-size: 0.75rem;
+    font-weight: 400;
+    margin: var(--space-4) 0 var(--space-2);
+}
+
+.data-table--changelog th {
+    font-size: 0.8125rem;
+}
+
+.data-table--changelog td:nth-child(2) {
+    font-weight: 400;
+}
+
+.data-table--changelog td {
+    font-variant-numeric: tabular-nums;
+}
+
+.data-table--changelog tbody tr {
+    cursor: default;
+}
+
+.trend-value {
+    display: block;
+    font-size: 0.9rem;
+    white-space: nowrap;
+}
+
+.trend-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-sm);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    line-height: 1.4;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    margin-top: var(--space-1);
+}
+
+.trend-up {
+    color: #b91c1c;
+    background: rgba(185, 28, 28, 0.08);
+}
+
+.trend-down {
+    color: #166534;
+    background: rgba(22, 101, 52, 0.08);
+}
+
+.trend-flat {
+    color: var(--text-soft);
+    background: var(--surface-muted);
+}
+
+.trend-none {
+    color: var(--text-soft);
+    background: transparent;
+}
+
+@media (max-width: 639px) {
+    .changelog-search {
+        flex-basis: 100%;
+        max-width: none;
+    }
+}
+
 @keyframes fade-in {
     from {
         opacity: 0;
