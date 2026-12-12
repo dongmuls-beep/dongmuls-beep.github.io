@@ -277,7 +277,7 @@
   "changelog_basis_fee": "총보수",
   "changelog_basis_other": "기타비용",
   "changelog_sort_label": "정렬",
-  "changelog_sort_code": "코드 순",
+  "changelog_sort_code": "기본 순서",
   "changelog_sort_change": "변화 큰 순",
   "changelog_by_date_title": "날짜별 변경 내역",
   "common_cta_methodology": "방법론 보기",

@@ -247,7 +247,7 @@
   "changelog_basis_fee": "ค่าธรรมเนียมรวม",
   "changelog_basis_other": "ค่าใช้จ่ายอื่น ๆ",
   "changelog_sort_label": "เรียงลำดับ",
-  "changelog_sort_code": "ตามรหัส",
+  "changelog_sort_code": "ลำดับเริ่มต้น",
   "changelog_sort_change": "เปลี่ยนแปลงมากที่สุด",
   "changelog_by_date_title": "การเปลี่ยนแปลงตามวันที่",
   "common_cta_methodology": "ดูระเบียบวิธี",

@@ -247,7 +247,7 @@
   "changelog_basis_fee": "Tổng phí",
   "changelog_basis_other": "Chi phí khác",
   "changelog_sort_label": "Sắp xếp",
-  "changelog_sort_code": "Theo mã",
+  "changelog_sort_code": "Thứ tự mặc định",
   "changelog_sort_change": "Thay đổi lớn nhất",
   "changelog_by_date_title": "Thay đổi theo ngày",
   "common_cta_methodology": "Xem phương pháp luận",

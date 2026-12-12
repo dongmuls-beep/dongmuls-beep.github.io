@@ -16,12 +16,12 @@ NEW_KEYS = [
 
 KO_EXPECTED = dict(zip(NEW_KEYS, [
     "추세 필터", "전체", "증가만", "감소만", "비교 기준", "총보수", "기타비용",
-    "정렬", "코드 순", "변화 큰 순", "날짜별 변경 내역",
+    "정렬", "기본 순서", "변화 큰 순", "날짜별 변경 내역",
 ]))
 
 EN_EXPECTED = dict(zip(NEW_KEYS, [
     "Trend filter", "All", "Increased only", "Decreased only", "Compare by", "Total fee", "Other costs",
-    "Sort", "By code", "Largest change", "Changes by date",
+    "Sort", "Default order", "Largest change", "Changes by date",
 ]))
 
 PRIOR_KEYS = [

@@ -247,7 +247,7 @@
   "changelog_basis_fee": "総報酬",
   "changelog_basis_other": "その他費用",
   "changelog_sort_label": "並べ替え",
-  "changelog_sort_code": "コード順",
+  "changelog_sort_code": "標準順",
   "changelog_sort_change": "変化が大きい順",
   "changelog_by_date_title": "日付別の変更履歴",
   "common_cta_methodology": "方法論を見る",
