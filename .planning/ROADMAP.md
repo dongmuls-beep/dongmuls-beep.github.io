@@ -132,7 +132,7 @@ Full details: [milestones/v1.7-ROADMAP.md](milestones/v1.7-ROADMAP.md)
 
 ## v1.8 변경 이력 종목별 추이 개선 (Phases 29-31)
 
-- [ ] **Phase 29: 종목 목록과 추세 배지**
+- [x] **Phase 29: 종목 목록과 추세 배지** (completed 2026-12-12)
 - [ ] **Phase 30: 행 아래 변동 그래프 펼침**
 - [ ] **Phase 31: 필터·정렬·날짜별 목록·다국어·검증**
 
@@ -151,7 +151,7 @@ Full details: [milestones/v1.7-ROADMAP.md](milestones/v1.7-ROADMAP.md)
 Plans:
 - [x] 29-01-PLAN.md — 순수 JS 추세 엔진(changelog-trend.js) + node 테스트 (TDD)
 - [x] 29-02-PLAN.md — 신규 문구 10개 키 8개 언어(i18n/*.json) + pytest
-- [ ] 29-03-PLAN.md — /changelog/ 종목 목록·추세 배지·검색·카테고리 탭, 날짜별 목록 숨김 보존
+- [x] 29-03-PLAN.md — /changelog/ 종목 목록·추세 배지·검색·카테고리 탭, 날짜별 목록 숨김 보존
 
 ### Phase 30: 행 아래 변동 그래프 펼침
 
