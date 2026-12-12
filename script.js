@@ -1224,7 +1224,7 @@ function changelogTrendCellHtml(trend, field) {
     }
     if (t.state === "flat") {
         return `<span class="trend-value">${escapeHtml(formatPercent(t.last))}</span>` +
-            `<span class="trend-badge trend-flat"><span aria-hidden="true">\u2500</span> ${word("changelog_trend_flat")}</span>`;
+            `<span class="trend-badge trend-flat"><span aria-hidden="true">\u2500</span> <span class="sr-only">${label} </span>${word("changelog_trend_flat")}</span>`;
     }
     return `<span class="trend-badge trend-none"><span aria-hidden="true">-</span><span class="sr-only">${label} ${word("changelog_trend_none")}</span></span>`;
 }
