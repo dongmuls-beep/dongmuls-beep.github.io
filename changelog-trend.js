@@ -61,11 +61,42 @@
         return c === "" || String(item.category == null ? "" : item.category).trim() === c;
     }
 
+    function matchesTrend(trend, filter) {
+        if (filter !== "up" && filter !== "down") return true;
+        return !!trend && trend.state === filter;
+    }
+
+    // rank: 0 = up/down with numeric delta, 1 = flat, 2 = none/missing
+    function rank(t) {
+        if (!t) return 2;
+        if ((t.state === "up" || t.state === "down") && typeof t.delta === "number" && isFinite(t.delta)) return 0;
+        return t.state === "flat" ? 1 : 2;
+    }
+
+    // mode "change": biggest |delta| first; any other mode keeps input order (copy only).
+    function sortEntries(entries, mode) {
+        if (!Array.isArray(entries)) return [];
+        var out = entries.slice();
+        if (mode !== "change") return out;
+        return out.sort(function (a, b) {
+            var ra = rank(a.trend), rb = rank(b.trend);
+            if (ra !== rb) return ra - rb;
+            if (ra === 0) {
+                var da = Math.abs(a.trend.delta), db = Math.abs(b.trend.delta);
+                if (da !== db) return db - da;
+            }
+            var ca = String(a.code), cb = String(b.code);
+            return ca < cb ? -1 : ca > cb ? 1 : 0;
+        });
+    }
+
     var ChangelogTrend = {
         FLAT_TOLERANCE: FLAT_TOLERANCE,
         computeTrend: computeTrend,
         formatDelta: formatDelta,
-        matchesFilter: matchesFilter
+        matchesFilter: matchesFilter,
+        matchesTrend: matchesTrend,
+        sortEntries: sortEntries
     };
 
     if (typeof module !== "undefined" && module.exports) {
