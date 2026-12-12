@@ -1229,6 +1229,10 @@ function changelogTrendCellHtml(trend, field) {
     return `<span class="trend-badge trend-none"><span aria-hidden="true">-</span><span class="sr-only">${label} ${word("changelog_trend_none")}</span></span>`;
 }
 
+function changelogDetailId(code) {
+    return "changelog-detail-" + String(code).replace(/[^A-Za-z0-9_-]/g, "_");
+}
+
 function changelogRowHtml(item, history) {
     const code = valueOrDash(item[dataKeys.code]);
     const name = valueOrDash(item[dataKeys.name]);
@@ -1236,7 +1240,40 @@ function changelogRowHtml(item, history) {
     const feeTrend = ChangelogTrend.computeTrend(series[FEE_HISTORY_FIELDS.fee.historyKey], item[dataKeys.fee]);
     const otherTrend = ChangelogTrend.computeTrend(series[FEE_HISTORY_FIELDS.other.historyKey], item[dataKeys.other]);
     const attr = code === "-" ? "" : ` data-code="${escapeHtml(String(code))}"`;
-    return `<tr${attr}><td>${escapeHtml(String(code))}</td><td>${escapeHtml(String(name))}</td><td class="trend-cell">${changelogTrendCellHtml(feeTrend, "fee")}</td><td class="trend-cell">${changelogTrendCellHtml(otherTrend, "other")}</td></tr>`;
+    const nameHtml = escapeHtml(String(name));
+    const nameCell = code === "-" ? nameHtml : `<button type="button" class="changelog-toggle" aria-expanded="false" aria-controls="${changelogDetailId(code)}">${nameHtml}</button>`;
+    return `<tr${attr}><td>${escapeHtml(String(code))}</td><td>${nameCell}</td><td class="trend-cell" data-field="fee">${changelogTrendCellHtml(feeTrend, "fee")}</td><td class="trend-cell" data-field="other">${changelogTrendCellHtml(otherTrend, "other")}</td></tr>`;
+}
+
+// One open row at a time; same code closes; field defaults to fee.
+function nextChangelogExpanded(current, code, field) {
+    if (current && current.code === code) return null;
+    return { code, field: field === "other" ? "other" : "fee" };
+}
+
+// Hash is untrusted: only matched against known row codes, never injected.
+function changelogCodeFromHash(hash, rows) {
+    let code;
+    try {
+        code = decodeURIComponent(String(hash || "").replace(/^#/, "")).trim();
+    } catch (e) {
+        return null;
+    }
+    if (!code || !Array.isArray(rows)) return null;
+    return rows.some((row) => String(row[dataKeys.code]) === code) ? code : null;
+}
+
+function changelogDetailHeadHtml(item, history, field) {
+    const code = valueOrDash(item[dataKeys.code]);
+    const series = (history && history.series && history.series[code]) || {};
+    const trend = ChangelogTrend.computeTrend(series[FEE_HISTORY_FIELDS[field].historyKey], item[dataKeys[field]]);
+    const switchLabel = escapeHtml(stripHtmlTags(getTranslation("changelog_field_switch_label")));
+    const buttons = ["fee", "other"].map((f) => {
+        const on = f === field;
+        return `<button type="button" class="tab-button${on ? " active" : ""}" data-detail-field="${f}" aria-pressed="${on ? "true" : "false"}">${escapeHtml(getFeeFieldLabel(f))}</button>`;
+    }).join("");
+    return `<p class="changelog-detail-summary">${escapeHtml(getFeeFieldLabel(field))} ${changelogTrendCellHtml(trend, field)}</p>` +
+        `<div class="changelog-field-switch" role="group" aria-label="${switchLabel}">${buttons}</div>`;
 }
 
 let changelogListRequestId = 0;

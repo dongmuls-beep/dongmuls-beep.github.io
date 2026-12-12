@@ -50,4 +50,38 @@ h = context.changelogRowHtml({ 종목코드: "A<1>", 종목명: "<b>x</b>", 총�
 assert.ok(h.includes("&lt;b&gt;") && !h.includes("<b>"), h);
 assert.ok(h.includes("&lt;1&gt;") && !h.includes("A<1>"), h);
 
+// Phase 30 toggle markup
+h = context.changelogRowHtml({ 종목코드: "069500", 종목명: "KODEX 200", 총보수: 0.05, 기타비용: 0.01 }, { series: {} });
+assert.ok(h.includes('<button type="button" class="changelog-toggle" aria-expanded="false" aria-controls="changelog-detail-069500">KODEX 200</button>'), h);
+assert.ok(h.includes('data-field="fee"') && h.includes('data-field="other"'), h);
+h = context.changelogRowHtml({ 종목코드: "A<1>", 종목명: "<b>x</b>", 총보수: 0.05, 기타비용: 0.01 }, { series: {} });
+assert.ok(h.includes('aria-controls="changelog-detail-A_1_"'), h);
+h = context.changelogRowHtml({ 종목코드: "-", 종목명: "N", 총보수: 0.05, 기타비용: 0.01 }, { series: {} });
+assert.ok(!h.includes("changelog-toggle"), h);
+
+const next = context.nextChangelogExpanded;
+const j = (v) => JSON.stringify(v);
+assert.strictEqual(j(next(null, "1", undefined)), j({ code: "1", field: "fee" }));
+assert.strictEqual(j(next(null, "1", "other")), j({ code: "1", field: "other" }));
+assert.strictEqual(next({ code: "1", field: "fee" }, "1", "other"), null);
+assert.strictEqual(j(next({ code: "1", field: "fee" }, "2", "fee")), j({ code: "2", field: "fee" }));
+assert.strictEqual(j(next(null, "1", "trade")), j({ code: "1", field: "fee" }));
+
+const rowsFx = [{ 종목코드: "069500" }, { 종목코드: "0" }];
+const fromHash = context.changelogCodeFromHash;
+assert.strictEqual(fromHash("#069500", rowsFx), "069500");
+assert.strictEqual(fromHash("#%30", rowsFx), "0");
+for (const bad of ["#nope", "", "#", "#%E0%A4%A"]) assert.strictEqual(fromHash(bad, rowsFx), null, bad);
+
+const item = { 종목코드: "069500", 종목명: "<i>K</i>", 총보수: 0.03, 기타비용: 0.01 };
+const hist = { series: { "069500": { 총보수: [{ date: "2024-01-01", value: 0.05 }, { date: "2025-01-01", value: 0.03 }] } } };
+h = context.changelogDetailHeadHtml(item, hist, "fee");
+assert.ok(h.includes('class="changelog-detail-summary"') && h.includes("trend-badge"), h);
+assert.ok(h.includes('role="group"'), h);
+assert.ok(/data-detail-field="fee"[^>]*aria-pressed="true"/.test(h) || /aria-pressed="true"[^>]*data-detail-field="fee"/.test(h), h);
+assert.ok(/data-detail-field="other"[^>]*aria-pressed="false"/.test(h) || /aria-pressed="false"[^>]*data-detail-field="other"/.test(h), h);
+assert.ok(/class="tab-button active"[^>]*data-detail-field="fee"/.test(h), h);
+assert.ok(!/class="tab-button active"[^>]*data-detail-field="other"/.test(h), h);
+assert.ok(!h.includes("<i>"), h);
+
 console.log("changelog_list_check: ok");
