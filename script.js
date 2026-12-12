@@ -1491,6 +1491,13 @@ function initChangelogListControls() {
             changelogByDateRequested = true;
             void renderChangelog();
         });
+        // Retry button lives inside #changelogList (within <details>), not in the table body.
+        byDate.addEventListener("click", (event) => {
+            const target = event && event.target;
+            if (!target || typeof target.closest !== "function" || !target.closest('[data-action="retry-changelog"]')) return;
+            changelogByDateRequested = true;
+            void renderChangelog();
+        });
     }
 
     const tbody = document.getElementById("changelogTableBody");
@@ -1520,9 +1527,12 @@ function initChangelogListControls() {
     }
 }
 
+let changelogRequestId = 0;
+
 async function renderChangelog() {
     const container = document.getElementById("changelogList");
     if (!container) return;
+    const requestId = ++changelogRequestId;
 
     container.innerHTML = '<article class="changelog-card skeleton-card" aria-hidden="true"><span class="skeleton-bar"></span><span class="skeleton-bar"></span><span class="skeleton-bar"></span></article>'.repeat(3);
     setBusy("changelogList", true);
@@ -1534,6 +1544,7 @@ async function renderChangelog() {
         }
 
         const data = await response.json();
+        if (requestId !== changelogRequestId) return; // superseded by a newer call
         if (!Array.isArray(data) || data.length === 0) {
             container.innerHTML = `<div class="state-box state-box--empty"><p>${escapeHtml(stripHtmlTags(getTranslation("changelog_empty")))}</p></div>`;
             setBusy("changelogList", false);
@@ -1608,6 +1619,8 @@ async function renderChangelog() {
         });
         setBusy("changelogList", false);
     } catch (error) {
+        if (requestId !== changelogRequestId) return;
+        changelogByDateRequested = false; // let reopening the details retry
         console.error("Failed to render changelog:", error);
         container.innerHTML = `<div class="state-box state-box--error" role="alert"><p class="error-text">${escapeHtml(stripHtmlTags(getTranslation("changelog_error")))}</p><button type="button" class="btn-link" data-action="retry-changelog">${escapeHtml(getTranslation("table_retry"))}</button></div>`;
         setBusy("changelogList", false);
