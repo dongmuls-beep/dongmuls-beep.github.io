@@ -132,12 +132,43 @@ Full details: [milestones/v1.7-ROADMAP.md](milestones/v1.7-ROADMAP.md)
 
 ## v1.8 변경 이력 종목별 추이 개선 (Phases 29-31)
 
-- [ ] **Phase 29: 종목 목록과 추세 배지** — `/changelog/`를 종목 목록으로 전환, 검색·카테고리, 추세 배지·총 변화량
-  - Requirements: LIST-01, LIST-02, TRND-01, TRND-04
-  - Success criteria: (1) 종목 목록이 메인과 같은 형태로 보인다 (2) 각 행에 ▲▼─ 배지와 총 변화량이 보인다 (3) 이력 없음은 "변동 없음", 데이터 없음은 "-" (4) 검색·카테고리로 좁혀진다
-- [ ] **Phase 30: 행 아래 변동 그래프 펼침** — 종목 클릭 시 fee-history 차트·내역 인라인 펼침
-  - Requirements: CHRT-01, CHRT-02, CHRT-03
-  - Success criteria: (1) 클릭하면 행 아래 그래프가 열리고 재클릭 시 닫힌다 (2) 총보수/기타비용 전환·변동 내역 표시 (3) 하나만 열린다 (4) `#code` 해시로 공유된다
-- [ ] **Phase 31: 필터·정렬·날짜별 목록·다국어·검증** — 추세 필터, 변화 큰 순 정렬, 날짜별 목록 보존, 8개 언어, a11y·테스트
-  - Requirements: TRND-02, TRND-03, LIST-03, QUAL-01, QUAL-02
-  - Success criteria: (1) 증가만/감소만/전체 필터 (2) 변화 큰 순 정렬 (3) 날짜별 변경 목록이 보조 영역에 남는다 (4) 8개 언어 표시 (5) 키보드·320px·테스트 통과
+- [ ] **Phase 29: 종목 목록과 추세 배지**
+- [ ] **Phase 30: 행 아래 변동 그래프 펼침**
+- [ ] **Phase 31: 필터·정렬·날짜별 목록·다국어·검증**
+
+### Phase 29: 종목 목록과 추세 배지
+
+**Goal**: `/changelog/`가 메인 화면처럼 종목 목록으로 보이고, 각 종목의 보수 추세를 배지로 알 수 있다
+**Depends on**: Nothing (first phase of v1.8)
+**Requirements**: LIST-01, LIST-02, TRND-01, TRND-04
+**Success Criteria** (what must be TRUE):
+  1. 종목 목록(종목명·코드·현재 총보수·기타비용)이 메인과 같은 형태로 보인다
+  2. 각 행에 ▲증가 ▼감소 ─유지 배지와 총 변화량(예: 0.05%→0.03%)이 보인다
+  3. 이력 없음은 "변동 없음", 데이터 없음은 "-"이며 가짜 추세가 없다
+  4. 검색·카테고리로 목록이 좁혀진다
+**Plans**: TBD
+
+### Phase 30: 행 아래 변동 그래프 펼침
+
+**Goal**: 종목을 누르면 행 아래로 총보수·기타비용 변동 그래프가 펼쳐진다
+**Depends on**: Phase 29
+**Requirements**: CHRT-01, CHRT-02, CHRT-03
+**Success Criteria** (what must be TRUE):
+  1. 클릭하면 행 아래 그래프(기존 fee-history 차트)가 열리고 재클릭 시 닫힌다
+  2. 총보수/기타비용 전환과 변동 내역(날짜·값·증감)이 보인다
+  3. 한 번에 하나만 펼쳐진다
+  4. `#code` 해시로 펼친 상태를 공유할 수 있다
+**Plans**: TBD
+
+### Phase 31: 필터·정렬·날짜별 목록·다국어·검증
+
+**Goal**: 추세 필터·정렬, 기존 날짜별 목록 보존, 8개 언어, 접근성·테스트까지 마감한다
+**Depends on**: Phase 30
+**Requirements**: TRND-02, TRND-03, LIST-03, QUAL-01, QUAL-02
+**Success Criteria** (what must be TRUE):
+  1. 증가만/감소만/전체 추세 필터가 동작한다
+  2. 변화 큰 순 정렬이 동작한다
+  3. 날짜별 변경 목록이 보조 영역에 남는다
+  4. 신규 문구가 8개 언어로 표시된다
+  5. 키보드·aria-expanded·320px에서 동작하고 pytest·node 테스트가 통과한다
+**Plans**: TBD
