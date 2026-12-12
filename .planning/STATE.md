@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v1.8
 milestone_name: 변경 이력 종목별 추이 개선
-status: ready_to_plan
-last_updated: 2026-12-12T15:04:29.973Z
+status: milestone_complete
+last_updated: 2026-12-12T15:25:22.479Z
 last_activity: 2026-12-12 — Milestone v1.8 started
 progress:
   total_phases: 3
   completed_phases: 0
   total_plans: 3
-  completed_plans: 5
+  completed_plans: 8
   percent: 0
-stopped_at: Phase 30 complete (2/2) — ready to discuss Phase 31
+stopped_at: Milestone complete (Phase 31 was final phase)
 ---
 
 # Project State
@@ -22,13 +22,13 @@ See: .planning/PROJECT.md (updated 2026-11-21)
 
 **Core value:** 투자자가 ETF 실질 부담 비용을 한눈에 비교할 수 있어야 한다
 **Current milestone:** none (v1.6, v1.7 archived 2026-11-21)
-**Current focus:** Phase 31 — 필터·정렬·날짜별 목록·다국어·검증
+**Current focus:** Milestone complete
 
 ## Current Position
 
 Phase: 31
 Plan: Not started
-Status: Ready to plan
+Status: Milestone complete
 Last activity: 2026-12-12
 
 ## Completed Milestones
