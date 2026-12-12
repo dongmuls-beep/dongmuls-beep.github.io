@@ -2,14 +2,14 @@
 gsd_state_version: 1.0
 milestone: v1.8
 milestone_name: 변경 이력 종목별 추이 개선
-status: planning
-last_updated: "2026-12-12T14:32:33.484Z"
-last_activity: 2026-12-12
+status: Defining requirements
+last_updated: "2026-12-12T14:47:00.879Z"
+last_activity: 2026-12-12 — Milestone v1.8 started
 progress:
-  total_phases: 0
+  total_phases: 3
   completed_phases: 0
-  total_plans: 0
-  completed_plans: 0
+  total_plans: 3
+  completed_plans: 2
   percent: 0
 ---
 
