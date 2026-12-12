@@ -146,7 +146,12 @@ Full details: [milestones/v1.7-ROADMAP.md](milestones/v1.7-ROADMAP.md)
   2. 각 행에 ▲증가 ▼감소 ─유지 배지와 총 변화량(예: 0.05%→0.03%)이 보인다
   3. 이력 없음은 "변동 없음", 데이터 없음은 "-"이며 가짜 추세가 없다
   4. 검색·카테고리로 목록이 좁혀진다
-**Plans**: TBD
+**Plans**: 3 plans
+
+Plans:
+- [ ] 29-01-PLAN.md — 순수 JS 추세 엔진(changelog-trend.js) + node 테스트 (TDD)
+- [ ] 29-02-PLAN.md — 신규 문구 10개 키 8개 언어(i18n/*.json) + pytest
+- [ ] 29-03-PLAN.md — /changelog/ 종목 목록·추세 배지·검색·카테고리 탭, 날짜별 목록 숨김 보존
 
 ### Phase 30: 행 아래 변동 그래프 펼침
 
