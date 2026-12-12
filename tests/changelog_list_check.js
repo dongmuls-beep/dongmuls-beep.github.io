@@ -169,7 +169,7 @@ assert.ok(!h.includes("<i>"), h);
     assert.strictEqual(run("changelogByDateRequested"), true);
 
     // (d) initApp no longer eager-renders by-date list
-    const src = read("script.js");
+    const src = read("script.js").replace(/\r\n/g, "\n");
     const i0 = src.indexOf("async function initApp");
     const body = src.slice(i0, src.indexOf("\n}\n", i0));
     assert.ok(!/renderChangelog\(\)/.test(body), "initApp still calls renderChangelog()");
