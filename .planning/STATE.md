@@ -2,34 +2,34 @@
 gsd_state_version: 1.0
 milestone: v1.8
 milestone_name: 변경 이력 종목별 추이 개선
-status: milestone_complete
+status: between_milestones
 last_updated: 2026-12-12T15:25:22.479Z
-last_activity: 2026-12-12 — Milestone v1.8 started
+last_activity: 2026-12-13 — Milestone v1.8 archived
 progress:
   total_phases: 3
-  completed_phases: 0
-  total_plans: 3
+  completed_phases: 3
+  total_plans: 8
   completed_plans: 8
-  percent: 0
-stopped_at: Milestone complete (Phase 31 was final phase)
+  percent: 100
+stopped_at: v1.8 archived
 ---
 
 # Project State
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-11-21)
+See: .planning/PROJECT.md (updated 2026-12-13)
 
 **Core value:** 투자자가 ETF 실질 부담 비용을 한눈에 비교할 수 있어야 한다
-**Current milestone:** none (v1.6, v1.7 archived 2026-11-21)
-**Current focus:** Milestone complete
+**Current milestone:** none (v1.8 archived 2026-12-13)
+**Current focus:** Between milestones
 
 ## Current Position
 
-Phase: 31
-Plan: Not started
-Status: Milestone complete
-Last activity: 2026-12-12
+Phase: none
+Plan: none
+Status: between_milestones
+Last activity: 2026-12-13
 
 ## Completed Milestones
 
@@ -40,6 +40,7 @@ Last activity: 2026-12-12
 - **v1.5 기술 부채 정리** — Phases 17-20 (shipped 2026-11-11)
 - **v1.6 ETF 평가금액 추이 대시보드** — Phases 21-25 (shipped 2026-11-21) — see .planning/MILESTONES.md
 - **v1.7 홈 서버 이전** — Phases 26-28 (shipped 2026-11-21)
+- **v1.8 변경 이력 종목별 추이 개선** — Phases 29-31 (shipped 2026-12-13)
 
 ## Accumulated Context
 
@@ -87,6 +88,14 @@ Items acknowledged and deferred at milestone close on 2026-11-21 (v1.6, v1.7):
 | server | ufw 80/443 | 공개 서빙 없음과 달리 아직 열림, 닫기 검토 |
 | ui | 미해결 UI 리뷰 항목 | .planning/ui-review.md, 24-UI-REVIEW.md 항목 미처리분 |
 | seed | 구글 Drive 저장·로그인 | 다음 마일스톤 후보 |
+
+Items acknowledged and deferred at milestone close on 2026-12-13 (v1.8):
+
+| Category | Item | Status |
+|----------|------|--------|
+| review | vi/zh/ja/th/tl/km 신규 changelog 문구 | 원어민 검수 대기 |
+| ui | hashchange 미처리 | `#code`는 첫 로드에만 적용 |
+| ui | 추세 필터 empty-state | 리셋 버튼 없음 |
 
 ## Operator Next Steps
 

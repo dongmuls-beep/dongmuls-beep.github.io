@@ -6,23 +6,12 @@
 
 ## Current State
 
-v1.6(ETF 평가금액 추이 대시보드)와 v1.7(홈 서버 이전)이 shipped (2026-11-21). `/portfolio/`에서 보유 ETF의 일별 평가금액 추이를 브라우저 로컬 저장으로 확인한다(59개 종목 종가는 `prices/`). 일일 ETL(09:00 KST)과 시세 수집(14:30 KST)은 집 서버의 systemd timer가 실행하고 deploy key로 `main`에 push하며, GitHub Actions 일일 워크플로는 비활성이다. 사이트 서빙은 GitHub Pages 유지. 테스트: pytest 483 + node 15. 남은 부채: milestones/v1.6-MILESTONE-AUDIT.md, STATE.md Deferred Items.
+v1.8(변경 이력 종목별 추이 개선)이 shipped (2026-12-13). `/changelog/`는 종목 목록과 추세 배지(±0.005%p 허용오차), 행 아래 인라인 변동 그래프(`#code` 공유), 추세 필터·변화순 정렬, 접이식 날짜별 목록을 제공한다. 이전 v1.6(평가금액 추이 대시보드 `/portfolio/`)·v1.7(홈 서버 이전)은 2026-11-21 shipped. 일일 ETL(09:00 KST)·시세 수집(14:30 KST)은 집 서버 systemd timer가 실행하고 deploy key로 `main`에 push하며, 사이트 서빙은 GitHub Pages 유지. 테스트: pytest 542 + node 17. 남은 부채: milestones/v1.8-MILESTONE-AUDIT.md, milestones/v1.6-MILESTONE-AUDIT.md, STATE.md Deferred Items.
 
 ## Next Milestone Goals
 
 - 구글 Drive 저장·로그인 (시드 후보)
 - 부채 정리: 24-HUMAN-CHECK 브라우저 확인, 6개 언어 고지 문구 검수, NAV-01 noindex 수용 확인, 재배포 약관 확인, 비활성 워크플로 중복·서버 잔존 디렉터리 정리, ufw 80/443, 미해결 UI 리뷰 항목
-
-## Current Milestone: v1.8 변경 이력 종목별 추이 개선
-
-**Goal:** `/changelog/`를 날짜별 변경 나열 대신 메인 화면처럼 종목 목록으로 보여 주고, 종목을 누르면 아래로 총보수·기타비용 변동 그래프가 펼쳐져 ETF 보수가 늘고 있는지 줄고 있는지 한눈에 파악하게 한다.
-
-**Target features:**
-- 종목 목록 중심 `/changelog/` (메인 화면 스타일, 종목 선택 시 하단에 변동 그래프 펼침, 기존 fee-history 차트 재사용)
-- 추세 배지(▲증가 ▼감소 ─유지)와 총 변화량(예: 0.05%→0.03%)
-- 추세 필터(증가만/감소만)·변화 큰 순 정렬
-- 종목 검색·카테고리 필터
-- 기존 날짜별 변경 목록 보존(보조 영역)
 
 ## Core Value
 
@@ -32,6 +21,7 @@ v1.6(ETF 평가금액 추이 대시보드)와 v1.7(홈 서버 이전)이 shipped
 
 ### Validated
 
+- ✓ `/changelog/` 종목 목록·추세 배지·검색·카테고리, 행 아래 인라인 변동 그래프·`#code` 공유, 추세 필터·변화순 정렬·날짜별 목록 접이식, 8개 언어 (LIST-01~03, TRND-01~04, CHRT-01~03, QUAL-01~02) — v1.8
 - ✓ 홈 서버 ETL·시세 수집·systemd timer·서버 push·Tailscale ssh·운영 문서 (SRV-01~05, OPS-01~03) — v1.7
 - ✓ 공공데이터 시세 스파이크·가격 수집 파이프라인·평가금액 계산·로컬 저장·`/portfolio/` UI 8개 언어·고지·백업 유도·내비 링크 (SPIKE-01~05, PRICE-01~05, CALC-06, STORE-01~02, PF-01~03, I18N-01, A11Y-11, SAFE-01~02, NAV-01, VERIFY-01) — v1.6
 - ✓ RSS 실패 시 CI 실패·피드 중복 제거·정확한 수치·결정성 (DATA-11~12, CI-01, FEED-05~08) — v1.5
@@ -65,7 +55,7 @@ v1.6(ETF 평가금액 추이 대시보드)와 v1.7(홈 서버 이전)이 shipped
 
 ### Active
 
-- [ ] 변경 이력 종목별 추이 개선 (TRND-01~, 상세: REQUIREMENTS.md) — v1.8
+(다음 마일스톤에서 정의)
 
 ### Out of Scope
 
@@ -137,4 +127,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-12 after v1.8 milestone started*
+*Last updated: 2026-12-12 after v1.8 milestone*

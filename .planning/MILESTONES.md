@@ -1,5 +1,24 @@
 # Milestones
 
+## v1.8 변경 이력 종목별 추이 개선 (Shipped: 2026-12-13)
+
+**Phases completed:** 3 phases (29-31), 8 plans
+**Requirements:** 14/14 (LIST-01~03, TRND-01~04, CHRT-01~03, QUAL-01~02)
+**Audit:** tech_debt (integration 4/4, flows 1/1, 차단 갭 없음, 수용) — milestones/v1.8-MILESTONE-AUDIT.md
+**Tests:** pytest 542 + node 17
+
+**Key accomplishments:**
+
+- `/changelog/`를 ETF 종목 목록 + 추세 배지(▲증가 ▼감소 ─유지, ±0.005%p 허용오차)와 총 변화량으로 개편, 이력 없음은 "변동 없음", 데이터 없음은 "-" (Phase 29)
+- 종목 행 아래 인라인 변동 그래프: 한 번에 하나만 펼침, `#code` 해시 공유, 모달과 `renderFeeHistoryBody` 공유 (Phase 30)
+- 추세 필터(증가만/감소만/전체)·변화 큰 순 정렬·날짜별 변경 목록 접이식 보존, 키보드·aria-expanded·320px (Phase 31)
+- 신규 문구 11+3+10개 i18n 키를 8개 언어로 제공 (Phase 29-31)
+
+**Delivered:** 변경 이력을 종목별로 훑으며 보수가 늘고 줄었는지 한눈에 보고, 행을 눌러 변동 그래프를 확인한다.
+
+**Known deferred items at close:** vi/zh/ja/th/tl/km 6개 언어 원어민 검수, hashchange 미처리(`#code`는 첫 로드에만 적용), 추세 필터 empty-state 리셋 버튼 없음.
+
+---
 ## v1.7 홈 서버 이전 (Shipped: 2026-11-21)
 
 **Phases completed:** 3 phases (26-28), direct 실행(계획 문서 없음)
