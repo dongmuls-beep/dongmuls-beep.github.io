@@ -1417,7 +1417,7 @@ function applyChangelogFilter() {
 
     let status;
     if (filtered.length === 0) {
-        status = stripHtmlTags(getTranslation("changelog_list_empty"));
+        status = stripHtmlTags(getTranslation(changelogTrendFilter === "all" ? "changelog_list_empty" : "changelog_list_empty_trend"));
         tbody.innerHTML = `<tr><td colspan="4" class="state-cell"><div class="state-box state-box--empty"><p>${escapeHtml(status)}</p></div></td></tr>`;
     } else {
         status = formatFeeTemplate(getTranslation("changelog_count"), { n: filtered.length });

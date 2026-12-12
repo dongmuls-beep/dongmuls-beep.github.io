@@ -236,6 +236,7 @@
   "changelog_trend_none": "ไม่มีข้อมูล",
   "changelog_count": "{n} ETF",
   "changelog_list_empty": "ไม่พบ ETF ที่ตรงกัน ลองเปลี่ยนคำค้นหาหรือหมวดหมู่",
+  "changelog_list_empty_trend": "ไม่พบ ETF ที่มีแนวโน้มนี้ ลองเปลี่ยนตัวกรองแนวโน้มหรือเกณฑ์เปรียบเทียบ",
   "changelog_expand_hint": "แตะชื่อหรือแนวโน้มเพื่อเปิดกราฟค่าธรรมเนียมด้านล่าง",
   "changelog_detail_label": "การเปลี่ยนแปลงค่าธรรมเนียมของ {name}",
   "changelog_field_switch_label": "รายการกราฟ",

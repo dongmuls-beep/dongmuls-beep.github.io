@@ -236,6 +236,7 @@
   "changelog_trend_none": "Walang data",
   "changelog_count": "{n} ETF",
   "changelog_list_empty": "Walang tumutugmang ETF. Subukan ang ibang paghahanap o kategorya.",
+  "changelog_list_empty_trend": "Walang ETF na may ganitong trend. Subukan ang ibang trend filter o batayan ng paghahambing.",
   "changelog_expand_hint": "I-tap ang pangalan o trend para buksan ang fee chart sa ibaba.",
   "changelog_detail_label": "Mga pagbabago sa fee ng {name}",
   "changelog_field_switch_label": "Field ng chart",

@@ -266,6 +266,7 @@
   "changelog_trend_none": "No data",
   "changelog_count": "{n} ETFs",
   "changelog_list_empty": "No ETFs match. Try a different search or category.",
+  "changelog_list_empty_trend": "No ETFs with this trend. Try a different trend filter or comparison basis.",
   "changelog_expand_hint": "Tap a name or trend to open its fee chart below.",
   "changelog_detail_label": "{name} fee changes",
   "changelog_field_switch_label": "Chart field",

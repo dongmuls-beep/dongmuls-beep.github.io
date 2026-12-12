@@ -236,6 +236,7 @@
   "changelog_trend_none": "データなし",
   "changelog_count": "{n}銘柄",
   "changelog_list_empty": "条件に一致するETFがありません。検索語やカテゴリを変えてみてください。",
+  "changelog_list_empty_trend": "この推移に該当するETFがありません。推移フィルターや比較基準を変えてみてください。",
   "changelog_expand_hint": "名称または推移をタップすると、下に費用の変動グラフが開きます。",
   "changelog_detail_label": "{name} の費用変動",
   "changelog_field_switch_label": "グラフの項目",

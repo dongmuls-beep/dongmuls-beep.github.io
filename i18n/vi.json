@@ -236,6 +236,7 @@
   "changelog_trend_none": "Không có dữ liệu",
   "changelog_count": "{n} ETF",
   "changelog_list_empty": "Không có ETF phù hợp. Hãy thử từ khóa hoặc danh mục khác.",
+  "changelog_list_empty_trend": "Không có ETF nào theo xu hướng này. Hãy thử đổi bộ lọc xu hướng hoặc tiêu chí so sánh.",
   "changelog_expand_hint": "Nhấn vào tên hoặc xu hướng để mở biểu đồ phí bên dưới.",
   "changelog_detail_label": "Biến động phí của {name}",
   "changelog_field_switch_label": "Mục biểu đồ",

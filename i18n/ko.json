@@ -266,6 +266,7 @@
   "changelog_trend_none": "데이터 없음",
   "changelog_count": "{n}개 종목",
   "changelog_list_empty": "조건에 맞는 종목이 없습니다. 검색어나 카테고리를 바꿔 보세요.",
+  "changelog_list_empty_trend": "이 추세에 해당하는 종목이 없습니다. 추세 필터나 비교 기준을 바꿔 보세요.",
   "changelog_expand_hint": "종목명이나 추세를 누르면 아래에 변동 그래프가 펼쳐집니다.",
   "changelog_detail_label": "{name} 비용 변동",
   "changelog_field_switch_label": "그래프 항목",

@@ -236,6 +236,7 @@
   "changelog_trend_none": "គ្មានទិន្នន័យ",
   "changelog_count": "ETF {n}",
   "changelog_list_empty": "រកមិនឃើញ ETF ដែលត្រូវគ្នាទេ។ សូមសាកល្បងពាក្យស្វែងរក ឬប្រភេទផ្សេង។",
+  "changelog_list_empty_trend": "គ្មាន ETF ដែលមាននិន្នាការនេះទេ។ សូមសាកល្បងតម្រងនិន្នាការ ឬមូលដ្ឋានប្រៀបធៀបផ្សេង។",
   "changelog_expand_hint": "ចុចលើឈ្មោះ ឬនិន្នាការ ដើម្បីបើកក្រាហ្វថ្លៃសេវានៅខាងក្រោម។",
   "changelog_detail_label": "ការផ្លាស់ប្តូរថ្លៃសេវារបស់ {name}",
   "changelog_field_switch_label": "ធាតុក្រាហ្វ",
