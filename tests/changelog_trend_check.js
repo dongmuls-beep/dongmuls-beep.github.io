@@ -7,7 +7,7 @@ const T = require(path.join(__dirname, "..", "changelog-trend.js"));
 const plain = (o) => JSON.parse(JSON.stringify(o));
 const eq = (actual, expected, label) => assert.deepStrictEqual(plain(actual), expected, label);
 
-["computeTrend", "formatDelta", "matchesFilter"].forEach((fn) => {
+["computeTrend", "formatDelta", "matchesFilter", "matchesTrend", "sortEntries"].forEach((fn) => {
     assert.strictEqual(typeof T[fn], "function", `missing function ${fn}`);
 });
 assert.strictEqual(T.FLAT_TOLERANCE, 0.005);
@@ -80,5 +80,38 @@ assert.strictEqual(T.matchesFilter(item, "ace", "나스닥100"), false);
 assert.strictEqual(T.matchesFilter(item, "  ", ""), true);
 assert.strictEqual(T.matchesFilter(item, "kodex", ""), false);
 assert.strictEqual(T.matchesFilter({}, "", ""), true);
+
+// matchesTrend
+const up = { state: "up", delta: 0.02 }, down = { state: "down", delta: -0.05 };
+const flat = { state: "flat", delta: 0 }, none = { state: "none", delta: null };
+assert.strictEqual(T.matchesTrend(up, "up"), true);
+assert.strictEqual(T.matchesTrend(down, "up"), false);
+assert.strictEqual(T.matchesTrend(down, "down"), true);
+[flat, none, null].forEach((t) => {
+    assert.strictEqual(T.matchesTrend(t, "up"), false);
+    assert.strictEqual(T.matchesTrend(t, "down"), false);
+});
+[up, flat, none, null].forEach((t) => {
+    ["all", "", null, undefined, "bogus"].forEach((f) => assert.strictEqual(T.matchesTrend(t, f), true));
+});
+
+// sortEntries
+{
+    const E = [
+        { code: "C", trend: flat }, { code: "B", trend: down }, { code: "A", trend: up },
+        { code: "D", trend: none }, { code: "E", trend: { state: "up", delta: 0.05 } }
+    ];
+    const orig = E.map((e) => e.code);
+    eq(T.sortEntries(E, "change").map((e) => e.code), ["B", "E", "A", "C", "D"]);
+    eq(E.map((e) => e.code), orig, "input untouched (change)");
+    const d = T.sortEntries(E, "default");
+    eq(d.map((e) => e.code), orig, "default keeps input order");
+    assert.notStrictEqual(d, E, "returns new array");
+    eq(T.sortEntries(E).map((e) => e.code), orig, "no mode keeps input order");
+    eq(E.map((e) => e.code), orig, "input untouched (default)");
+    eq(T.sortEntries([{ code: "Z" }, { code: "Y", trend: up }], "change").map((e) => e.code), ["Y", "Z"], "missing trend last");
+    eq(T.sortEntries([{ code: "b", trend: up }, { code: "a", trend: up }], "change").map((e) => e.code), ["a", "b"], "ties by code");
+}
+eq(T.sortEntries(null, "change"), []);
 
 console.log("changelog_trend_check: ok");
