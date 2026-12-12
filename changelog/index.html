@@ -77,6 +77,11 @@
                 <label for="changelogSearch" class="sr-only" data-i18n="changelog_search_label">종목명 또는 코드로 검색</label>
                 <input type="search" id="changelogSearch" class="changelog-search" autocomplete="off" placeholder="종목명·코드 검색">
                 <div id="changelogTabs" class="tabs-container"></div>
+                <div id="changelogTrendControls" class="changelog-trend-controls">
+                    <div class="changelog-pill-row"><span class="changelog-group-label" id="changelogFilterLabel" data-i18n="changelog_filter_label">추세 필터</span><div class="changelog-pill-group" role="group" aria-labelledby="changelogFilterLabel"><button type="button" class="tab-button active" data-cl-filter="all" data-i18n="changelog_filter_all" aria-pressed="true">전체</button><button type="button" class="tab-button" data-cl-filter="up" data-i18n="changelog_filter_up" aria-pressed="false">증가만</button><button type="button" class="tab-button" data-cl-filter="down" data-i18n="changelog_filter_down" aria-pressed="false">감소만</button></div></div>
+                    <div class="changelog-pill-row"><span class="changelog-group-label" id="changelogBasisLabel" data-i18n="changelog_basis_label">비교 기준</span><div class="changelog-pill-group" role="group" aria-labelledby="changelogBasisLabel"><button type="button" class="tab-button active" data-cl-field="fee" data-i18n="changelog_basis_fee" aria-pressed="true">총보수</button><button type="button" class="tab-button" data-cl-field="other" data-i18n="changelog_basis_other" aria-pressed="false">기타비용</button></div></div>
+                    <div class="changelog-pill-row"><span class="changelog-group-label" id="changelogSortLabel" data-i18n="changelog_sort_label">정렬</span><div class="changelog-pill-group" role="group" aria-labelledby="changelogSortLabel"><button type="button" class="tab-button active" data-cl-sort="code" data-i18n="changelog_sort_code" aria-pressed="true">코드 순</button><button type="button" class="tab-button" data-cl-sort="change" data-i18n="changelog_sort_change" aria-pressed="false">변화 큰 순</button></div></div>
+                </div>
             </div>
             <p id="changelogCount" class="table-note changelog-count"></p>
             <p class="table-note changelog-hint" data-i18n="changelog_expand_hint">종목명이나 추세를 누르면 아래에 변동 그래프가 펼쳐집니다.</p>
@@ -93,9 +98,10 @@
                     <tbody id="changelogTableBody"></tbody>
                 </table>
             </div>
-            <div id="changelogByDate" hidden>
+            <details id="changelogByDate" class="glass-panel changelog-by-date">
+                <summary class="changelog-by-date-summary" data-i18n="changelog_by_date_title">날짜별 변경 내역</summary>
                 <div id="changelogList" class="changelog-list" aria-busy="false"></div>
-            </div>
+            </details>
         </section>
 
         <footer class="site-footer"><div class="footer-inner"><h3 class="footer-title" data-i18n="footer_disclaimer_title"></h3><div class="footer-disclaimer"><p data-i18n="footer_disclaimer"></p><p data-i18n="footer_disclaimer_p2"></p><p data-i18n="footer_disclaimer_p3"></p><p data-i18n="footer_disclaimer_p4"></p></div><div class="footer-links"><a href="#" id="privacyPolicyLink" data-i18n="footer_privacy"></a> <a href="/feed.xml" data-i18n="footer_rss">RSS 피드 구독</a></div><div class="footer-copyright"><p data-i18n="footer_copy"></p></div></div></footer>

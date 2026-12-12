@@ -1,4 +1,5 @@
 """Structure checks for keyboard/screen-reader/theme markup on the 7 pages (Phase 14-03)."""
+import json
 import re
 from html.parser import HTMLParser
 from pathlib import Path
@@ -162,8 +163,30 @@ def test_changelog_list_markup():
     assert len(ths) == 4 and all(a.get("scope") == "col" for a in ths)
 
     bd = by_id(tags, "changelogByDate")
-    assert len(bd) == 1 and "hidden" in bd[0][1]
+    assert len(bd) == 1 and bd[0][0] == "details"
+    assert "hidden" not in bd[0][1] and "open" not in bd[0][1]
     assert _pos(tags, "changelogByDate") < _pos(tags, "changelogList")
+    sm = [i for i, (t, a) in enumerate(tags)
+          if t == "summary" and a.get("data-i18n") == "changelog_by_date_title"]
+    assert len(sm) == 1 and _pos(tags, "changelogByDate") < sm[0] < _pos(tags, "changelogList")
+    assert _pos(tags, "changelogTableBody") < _pos(tags, "changelogByDate")
+
+    tc, tt = _pos(tags, "changelogTrendControls"), _pos(tags, "changelogTable")
+    assert _pos(tags, "changelogStatus") < tc < _pos(tags, "changelogTableBody")
+    groups = [a for t, a in tags[tc:tt] if a.get("role") == "group"]
+    assert len(groups) == 3
+    for a in groups:
+        lab = by_id(tags, a.get("aria-labelledby"))
+        assert len(lab) == 1 and lab[0][1].get("data-i18n")
+    ko = json.loads((ROOT / "i18n" / "ko.json").read_text(encoding="utf-8-sig"))
+    for attr, n, default in (("data-cl-filter", 3, "all"), ("data-cl-field", 2, "fee"), ("data-cl-sort", 2, "code")):
+        btns = [a for t, a in tags[tc:tt] if t == "button" and attr in a]
+        assert len(btns) == n
+        assert all(a.get("type") == "button" and a.get("aria-pressed") in ("true", "false") for a in btns)
+        on = [a[attr] for a in btns if a["aria-pressed"] == "true"]
+        assert on == [default]
+        assert all(a.get("data-i18n") in ko for a in btns)
+    assert all(ko.get(k) for k in ("changelog_by_date_title", "changelog_filter_label", "changelog_basis_label", "changelog_sort_label"))
     assert _pos(tags, "changelogStatus") < _pos(tags, "changelogSearch") < _pos(tags, "changelogTableBody")
     assert raw.index("/changelog-trend.js") < raw.index("/script.js")
     assert any(a.get("data-i18n") == "changelog_expand_hint" for _, a in tags)
