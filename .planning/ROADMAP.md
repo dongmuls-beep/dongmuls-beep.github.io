@@ -149,7 +149,7 @@ Full details: [milestones/v1.7-ROADMAP.md](milestones/v1.7-ROADMAP.md)
 **Plans**: 3 plans
 
 Plans:
-- [ ] 29-01-PLAN.md — 순수 JS 추세 엔진(changelog-trend.js) + node 테스트 (TDD)
+- [x] 29-01-PLAN.md — 순수 JS 추세 엔진(changelog-trend.js) + node 테스트 (TDD)
 - [ ] 29-02-PLAN.md — 신규 문구 10개 키 8개 언어(i18n/*.json) + pytest
 - [ ] 29-03-PLAN.md — /changelog/ 종목 목록·추세 배지·검색·카테고리 탭, 날짜별 목록 숨김 보존
 
