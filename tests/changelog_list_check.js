@@ -46,8 +46,7 @@ assert.ok(h.includes("trend-none") && h.includes("changelog_trend_none"), h);
 assert.ok(h.includes('aria-hidden="true">-'), h);
 assert.ok(!h.includes("%"), h);
 
-context.dataKeys = { code: "code", name: "name", fee: "fee", other: "other", category: "category" };
-h = context.changelogRowHtml({ code: "A<1>", name: "<b>x</b>", fee: 0.05, other: 0.01 }, { series: {} });
+h = context.changelogRowHtml({ 종목코드: "A<1>", 종목명: "<b>x</b>", 총보수: 0.05, 기타비용: 0.01 }, { series: {} });
 assert.ok(h.includes("&lt;b&gt;") && !h.includes("<b>"), h);
 assert.ok(h.includes("&lt;1&gt;") && !h.includes("A<1>"), h);
 

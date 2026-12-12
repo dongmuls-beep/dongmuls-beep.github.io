@@ -56,6 +56,10 @@ let feeHistoryPromise = null;
 let feeHistoryTarget = null;
 let latestDataUpdatedAt = "";
 let changelogLatestByCode = {};
+let changelogListData = null;
+let changelogQuery = "";
+let changelogCategory = "";
+let changelogSearchTimer = null;
 
 let dataKeys = {
     category: "구분",
@@ -82,6 +86,7 @@ async function initApp() {
     initTrackedCtas();
     initShareButton();
     initStateActions();
+    initChangelogListControls();
 
     await initLanguage();
     highlightCurrentNav();
@@ -91,6 +96,7 @@ async function initApp() {
     }
 
     if (isChangelogPage()) {
+        await renderChangelogList();
         await renderChangelog();
     }
 
@@ -341,6 +347,11 @@ async function updateLanguage(lang, options = {}) {
     }
 
     if (rerender && isChangelogPage()) {
+        if (changelogListData) {
+            updateChangelogSearchPlaceholder();
+            renderChangelogTabs();
+            applyChangelogFilter();
+        }
         await renderChangelog();
     }
 }
@@ -1196,13 +1207,153 @@ function normalizeUpdatedDate(value) {
     return `${parsed.getFullYear()}/${String(parsed.getMonth() + 1).padStart(2, "0")}/${String(parsed.getDate()).padStart(2, "0")}`;
 }
 
+function updateChangelogSearchPlaceholder() {
+    const input = document.getElementById("changelogSearch");
+    if (input) input.placeholder = stripHtmlTags(getTranslation("changelog_search_placeholder"));
+}
+
+function changelogTrendCellHtml(trend, field) {
+    const t = trend || { state: "none" };
+    const label = escapeHtml(getFeeFieldLabel(field));
+    const word = (key) => escapeHtml(stripHtmlTags(getTranslation(key)));
+    if (t.state === "up" || t.state === "down") {
+        const up = t.state === "up";
+        const glyph = up ? "\u25B2" : "\u25BC";
+        return `<span class="trend-value">${escapeHtml(formatPercent(t.first))} <span aria-hidden="true">\u2192</span> ${escapeHtml(formatPercent(t.last))}</span>` +
+            `<span class="trend-badge trend-${t.state}"><span aria-hidden="true">${glyph}</span><span class="sr-only">${label} ${word(up ? "changelog_trend_up" : "changelog_trend_down")}</span>${escapeHtml(ChangelogTrend.formatDelta(t.delta))}%p</span>`;
+    }
+    if (t.state === "flat") {
+        return `<span class="trend-value">${escapeHtml(formatPercent(t.last))}</span>` +
+            `<span class="trend-badge trend-flat"><span aria-hidden="true">\u2500</span> ${word("changelog_trend_flat")}</span>`;
+    }
+    return `<span class="trend-badge trend-none"><span aria-hidden="true">-</span><span class="sr-only">${label} ${word("changelog_trend_none")}</span></span>`;
+}
+
+function changelogRowHtml(item, history) {
+    const code = valueOrDash(item[dataKeys.code]);
+    const name = valueOrDash(item[dataKeys.name]);
+    const series = (history && history.series && history.series[code]) || {};
+    const feeTrend = ChangelogTrend.computeTrend(series[FEE_HISTORY_FIELDS.fee.historyKey], item[dataKeys.fee]);
+    const otherTrend = ChangelogTrend.computeTrend(series[FEE_HISTORY_FIELDS.other.historyKey], item[dataKeys.other]);
+    const attr = code === "-" ? "" : ` data-code="${escapeHtml(String(code))}"`;
+    return `<tr${attr}><td>${escapeHtml(String(code))}</td><td>${escapeHtml(String(name))}</td><td class="trend-cell">${changelogTrendCellHtml(feeTrend, "fee")}</td><td class="trend-cell">${changelogTrendCellHtml(otherTrend, "other")}</td></tr>`;
+}
+
+async function renderChangelogList() {
+    const tbody = document.getElementById("changelogTableBody");
+    if (!tbody) return;
+
+    const skeleton = '<tr class="skeleton-row" aria-hidden="true"><td colspan="4" class="state-cell"><span class="skeleton-bar"></span><span class="skeleton-bar"></span><span class="skeleton-bar"></span></td></tr>';
+    tbody.innerHTML = skeleton.repeat(3);
+    setBusy("changelogTableContainer", true);
+    setStatus("changelogStatus", stripHtmlTags(getTranslation("changelog_loading")));
+
+    try {
+        if (typeof ChangelogTrend === "undefined") throw new Error("ChangelogTrend missing");
+        // History failure fails the whole list: rendering without it would show false "no change".
+        const [response, history] = await Promise.all([fetch(GAS_API_URL, { cache: "no-store" }), loadFeeHistory()]);
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const rows = await response.json();
+        if (!Array.isArray(rows)) throw new Error("Invalid data.json");
+        if (rows.length > 0) resolveDataKeys(rows[0]);
+        changelogListData = { rows, history };
+        updateChangelogSearchPlaceholder();
+        renderChangelogTabs();
+        applyChangelogFilter();
+    } catch (error) {
+        console.error("Failed to render changelog list:", error);
+        const text = stripHtmlTags(getTranslation("changelog_error"));
+        tbody.innerHTML = `<tr><td colspan="4" class="state-cell"><div class="state-box state-box--error" role="alert"><p class="error-text">${escapeHtml(text)}</p><button type="button" class="btn-link" data-action="retry-changelog">${escapeHtml(getTranslation("table_retry"))}</button></div></td></tr>`;
+        setBusy("changelogTableContainer", false);
+        setStatus("changelogStatus", text);
+    }
+}
+
+function renderChangelogTabs() {
+    const container = document.getElementById("changelogTabs");
+    if (!container || !changelogListData) return;
+    const categories = ["", ...getDistinctCategories(changelogListData.rows)];
+    if (!categories.includes(changelogCategory)) changelogCategory = "";
+    container.innerHTML = categories.map((cat) => {
+        const active = cat === changelogCategory;
+        const text = cat === "" ? stripHtmlTags(getTranslation("tab_all")) : cat;
+        return `<button type="button" class="tab-button${active ? " active" : ""}" data-category="${escapeHtml(cat)}" aria-pressed="${active ? "true" : "false"}">${escapeHtml(text)}</button>`;
+    }).join("");
+    container.querySelectorAll(".tab-button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+            changelogCategory = btn.dataset.category || "";
+            container.querySelectorAll(".tab-button").forEach((b) => {
+                const on = b === btn;
+                b.classList.toggle("active", on);
+                b.setAttribute("aria-pressed", on ? "true" : "false");
+            });
+            applyChangelogFilter();
+            trackEvent("changelog_filter_change", { category: changelogCategory || "all" });
+        });
+    });
+}
+
+function applyChangelogFilter() {
+    const tbody = document.getElementById("changelogTableBody");
+    if (!tbody || !changelogListData) return;
+    const { rows, history } = changelogListData;
+    const filtered = rows.filter((item) => ChangelogTrend.matchesFilter({
+        code: item[dataKeys.code],
+        name: item[dataKeys.name],
+        category: item[dataKeys.category],
+    }, changelogQuery, changelogCategory));
+
+    let status;
+    if (filtered.length === 0) {
+        status = stripHtmlTags(getTranslation("changelog_list_empty"));
+        tbody.innerHTML = `<tr><td colspan="4" class="state-cell"><div class="state-box state-box--empty"><p>${escapeHtml(status)}</p></div></td></tr>`;
+    } else {
+        status = formatFeeTemplate(getTranslation("changelog_count"), { n: filtered.length });
+        tbody.innerHTML = filtered.map((item) => changelogRowHtml(item, history)).join("");
+    }
+    const count = document.getElementById("changelogCount");
+    if (count) count.textContent = filtered.length === 0 ? "" : status;
+    setStatus("changelogStatus", status);
+    setBusy("changelogTableContainer", false);
+}
+
+function initChangelogListControls() {
+    const input = document.getElementById("changelogSearch");
+    if (input && typeof input.addEventListener === "function") {
+        input.addEventListener("input", () => {
+            clearTimeout(changelogSearchTimer);
+            changelogSearchTimer = setTimeout(() => {
+                changelogQuery = input.value;
+                if (changelogListData) applyChangelogFilter();
+            }, 150);
+        });
+        input.addEventListener("keydown", (event) => {
+            if (event.key !== "Escape" || !input.value) return;
+            clearTimeout(changelogSearchTimer);
+            input.value = "";
+            changelogQuery = "";
+            if (changelogListData) applyChangelogFilter();
+        });
+    }
+
+    const tbody = document.getElementById("changelogTableBody");
+    if (tbody && typeof tbody.addEventListener === "function") {
+        tbody.addEventListener("click", async (event) => {
+            const target = event && event.target;
+            const btn = target && typeof target.closest === "function" ? target.closest('[data-action="retry-changelog"]') : null;
+            if (!btn) return;
+            await renderChangelogList();
+            focusEl(tbody.querySelector('button[data-action="retry-changelog"]') || document.getElementById("changelogTableContainer"));
+        });
+    }
+}
+
 async function renderChangelog() {
     const container = document.getElementById("changelogList");
     if (!container) return;
 
     container.innerHTML = '<article class="changelog-card skeleton-card" aria-hidden="true"><span class="skeleton-bar"></span><span class="skeleton-bar"></span><span class="skeleton-bar"></span></article>'.repeat(3);
     setBusy("changelogList", true);
-    setStatus("changelogStatus", stripHtmlTags(getTranslation("changelog_loading")));
 
     try {
         const response = await fetch(CHANGELOG_URL, { cache: "no-store" });
@@ -1214,7 +1365,6 @@ async function renderChangelog() {
         if (!Array.isArray(data) || data.length === 0) {
             container.innerHTML = `<div class="state-box state-box--empty"><p>${escapeHtml(stripHtmlTags(getTranslation("changelog_empty")))}</p></div>`;
             setBusy("changelogList", false);
-            setStatus("changelogStatus", stripHtmlTags(getTranslation("changelog_empty")));
             return;
         }
 
@@ -1285,12 +1435,10 @@ async function renderChangelog() {
             container.appendChild(card);
         });
         setBusy("changelogList", false);
-        setStatus("changelogStatus", "");
     } catch (error) {
         console.error("Failed to render changelog:", error);
         container.innerHTML = `<div class="state-box state-box--error" role="alert"><p class="error-text">${escapeHtml(stripHtmlTags(getTranslation("changelog_error")))}</p><button type="button" class="btn-link" data-action="retry-changelog">${escapeHtml(getTranslation("table_retry"))}</button></div>`;
         setBusy("changelogList", false);
-        setStatus("changelogStatus", stripHtmlTags(getTranslation("changelog_error")));
     }
 }
 

@@ -110,6 +110,7 @@ const count = (s, sub) => s.split(sub).length - 1;
     const list = els.changelogList;
     let clSnap = null;
     fetchImpl = () => { clSnap = list.innerHTML; return Promise.reject(new Error("x")); };
+    els.changelogStatus.textContent = "sentinel";
     await ctx.renderChangelog();
     assert.strictEqual(count(clSnap, "skeleton-card"), 3, clSnap);
     assert.ok(list.innerHTML.includes('data-action="retry-changelog"'));
@@ -118,11 +119,12 @@ const count = (s, sub) => s.split(sub).length - 1;
     // WR-01 / WR-03 for changelog
     assert.ok(!list.innerHTML.includes("<i>"), list.innerHTML);
     assert.ok(list.innerHTML.includes("Log failed"));
-    assert.strictEqual(els.changelogStatus.textContent, "Log failed");
+    assert.strictEqual(els.changelogStatus.textContent, "sentinel");
     fetchImpl = () => Promise.resolve({ ok: true, json: async () => [] });
+    els.changelogStatus.textContent = "sentinel";
     await ctx.renderChangelog();
     assert.ok(list.innerHTML.includes("state-box--empty"));
-    assert.strictEqual(els.changelogStatus.textContent, "No log");
+    assert.strictEqual(els.changelogStatus.textContent, "sentinel");
 
     // f. delegated actions bound once when addEventListener exists
     ctx.initStateActions();
