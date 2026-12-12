@@ -1743,9 +1743,12 @@ function renderFeeHistoryContent(history, target, title, body, row, rowName, fie
         }
     }
 
+    renderFeeHistoryBody(body, history, code, field, row ? toNumber(row[dataKeys[field]]) : NaN, fieldLabel);
+}
+
+function renderFeeHistoryBody(body, history, code, field, currentValue, fieldLabel) {
     const series = history.series && history.series[code];
     const raw = series ? series[FEE_HISTORY_FIELDS[field].historyKey] : null;
-    const currentValue = row ? toNumber(row[dataKeys[field]]) : NaN;
     const today = getKstToday();
     const points = buildFeeHistoryPoints(raw, currentValue, today);
 

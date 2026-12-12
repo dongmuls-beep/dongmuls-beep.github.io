@@ -182,9 +182,10 @@ assert.strictEqual(context.resolveFeeChartStart("2026-02-29", "2026-03-01"), "20
 // DOM seam context: fake elements, recorded events
 function fakeEl(tag) {
     return {
-        tag, attrs: {}, children: [], className: "", textContent: "", innerHTML: "", dataset: {},
+        tag, attrs: {}, children: [], className: "", textContent: "", innerHTML: "", dataset: {}, clientWidth: 320,
         setAttribute(k, v) { this.attrs[k] = v; },
         appendChild(c) { this.children.push(c); return c; },
+        replaceChildren(...c) { this.children = c; },
     };
 }
 const events = [];
@@ -231,6 +232,23 @@ const figDefault = flat(domContext.renderFeeHistoryChart(startPts, "A", "2026-09
 const figBad = flat(domContext.renderFeeHistoryChart(startPts, "A", "2026-09-30", 320, "2026/01/01"));
 assert.strictEqual(figBad.find((n) => n.attrs.class === "fee-chart-line").attrs.d, figDefault.find((n) => n.attrs.class === "fee-chart-line").attrs.d);
 assert.strictEqual(figDefault.filter((n) => n.attrs.class === "fee-chart-dot").length, startPts.length - 1);
+
+// renderFeeHistoryBody: container-independent chart + list
+const bodyHist = (rows) => ({ series: { X: { "총보수": rows } } });
+const b2 = fakeEl("div");
+domContext.renderFeeHistoryBody(b2, bodyHist([["2026-01-01", 0.05], ["2026-06-01", 0.03]]), "X", "fee", 0.03, "총보수");
+assert.strictEqual(b2.children.length, 2);
+assert.strictEqual(b2.children[0].attrs.class || b2.children[0].className, "fee-history-chart");
+assert.strictEqual(flat(b2.children[1]).filter((n) => n.tag === "li").length, 2);
+const b1 = fakeEl("div");
+domContext.renderFeeHistoryBody(b1, bodyHist([["2026-01-01", 0.03]]), "X", "fee", 0.03, "총보수");
+assert.strictEqual(b1.children.length, 3);
+assert.strictEqual(b1.children[1].className, "fee-history-caption");
+const b0 = fakeEl("div");
+domContext.renderFeeHistoryBody(b0, bodyHist([]), "Y", "fee", NaN, "총보수");
+assert.strictEqual(b0.children.length, 1);
+assert.strictEqual(b0.children[0].className, "fee-history-state");
+assert.strictEqual(b0.children[0].textContent, "fee_history_empty");
 
 (async () => {
     // WR-01: loading and error rows fire table-rendered, failure fires data-error
